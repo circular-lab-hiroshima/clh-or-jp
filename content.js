@@ -128,5 +128,5 @@ var content = {
   // ★このファイルを変えたら、リポジトリ直下で node tools/build.mjs を実行すること。
   //   各HTMLへの文言の埋め込みと、<script src="...?v=..."> の値（キャッシュ対策）を
   //   この version にそろえる作業を自動で行う。
-  version: "1.31.1",
+  version: "1.31.2",
 }

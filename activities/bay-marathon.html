@@ -112,9 +112,9 @@
 <link rel="icon" type="image/png" href="/assets/logo-mark.png">
 <link rel="apple-touch-icon" href="/assets/logo-mark.png">
 <!-- ?v= はデプロイのたびに content.js の version と同じ値に更新すること（理由は index.html 参照） -->
-<script src="/content.js?v=1.31.1"></script>
-<script src="/news.js?v=1.31.1"></script>
-<script src="/preview-badge.js?v=1.31.1"></script>
+<script src="/content.js?v=1.31.2"></script>
+<script src="/news.js?v=1.31.2"></script>
+<script src="/preview-badge.js?v=1.31.2"></script>
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -323,6 +323,19 @@ footer p { color: inherit; }
   .nav-logo span { font-size: 11px; }
   .news-item { flex-direction: column; gap: 4px; padding: 18px 20px; }
 }
+
+/* 改行の調整（全ページ共通）
+   見出し・短い項目は行の長さをそろえ、最終行が「当」「始」の1文字だけになるのを防ぐ。
+   auto-phrase は日本語を文節単位で折り返す（Chrome 系のみ。未対応ブラウザは従来どおり）。 */
+h1, h2, h3, h4,
+.news-item-title, .upcoming-title, .members-title, .project-tagline, .hero-lead, .hero-body,
+.plan-items li, .list-block li, .join-uses li {
+  text-wrap: balance;
+  word-break: auto-phrase;
+  /* 文節が枠より長いときだけは途中で折り返す（狭い画面ではみ出さないように） */
+  overflow-wrap: anywhere;
+}
+p, li { text-wrap: pretty; }
 </style>
 </head>
 <body data-article-id="bay-marathon">
@@ -383,7 +396,7 @@ footer p { color: inherit; }
 
 <footer>
   <p id="footer_text">© 2026 一般社団法人 サーキュラー・ラボ・広島 All Rights Reserved.</p>
-  <small class="footer-version" id="footer_version">v1.31.1</small>
+  <small class="footer-version" id="footer_version">v1.31.2</small>
 </footer>
 
 <script>

@@ -74,9 +74,9 @@ if (location.hash.length > 1) {
   }, 1200);
 }
 </script>
-<script src="content.js?v=1.31.1"></script>
-<script src="news.js?v=1.31.1"></script>
-<script src="preview-badge.js?v=1.31.1"></script>
+<script src="content.js?v=1.31.2"></script>
+<script src="news.js?v=1.31.2"></script>
+<script src="preview-badge.js?v=1.31.2"></script>
 <style>
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 
@@ -505,6 +505,23 @@ footer p { color: inherit; }
   .news-item      { flex-direction: column; gap: 4px; padding: 18px 20px; }
   .join-plans { grid-template-columns: 1fr; }
 }
+/* スマホ幅では2列だと社名（12文字前後）が途中で割れるため1列にする */
+@media (max-width: 480px) {
+  .name-grid      { grid-template-columns: 1fr; }
+}
+
+/* 改行の調整（全ページ共通）
+   見出し・短い項目は行の長さをそろえ、最終行が「当」「始」の1文字だけになるのを防ぐ。
+   auto-phrase は日本語を文節単位で折り返す（Chrome 系のみ。未対応ブラウザは従来どおり）。 */
+h1, h2, h3, h4,
+.news-item-title, .upcoming-title, .members-title, .project-tagline, .hero-lead, .hero-body,
+.plan-items li, .list-block li, .join-uses li {
+  text-wrap: balance;
+  word-break: auto-phrase;
+  /* 文節が枠より長いときだけは途中で折り返す（狭い画面ではみ出さないように） */
+  overflow-wrap: anywhere;
+}
+p, li { text-wrap: pretty; }
 </style>
 </head>
 <body>
@@ -756,7 +773,7 @@ footer p { color: inherit; }
 
 <footer>
   <p id="footer_text">© 2026 一般社団法人 サーキュラー・ラボ・広島 All Rights Reserved.</p>
-  <small class="footer-version" id="footer_version">v1.31.1</small>
+  <small class="footer-version" id="footer_version">v1.31.2</small>
 </footer>
 
 <script>
