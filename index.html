@@ -74,9 +74,9 @@ if (location.hash.length > 1) {
   }, 1200);
 }
 </script>
-<script src="content.js?v=1.30.2"></script>
-<script src="news.js?v=1.30.2"></script>
-<script src="preview-badge.js?v=1.30.2"></script>
+<script src="content.js?v=1.31.0"></script>
+<script src="news.js?v=1.31.0"></script>
+<script src="preview-badge.js?v=1.31.0"></script>
 <style>
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 
@@ -512,7 +512,7 @@ footer p { color: inherit; }
 <nav aria-label="メインメニュー">
   <a href="#top" class="nav-logo">
     <img width="714" height="711" src="assets/logo-mark.png" alt="" class="nav-logo-mark">
-    <span id="nav_logo"></span>
+    <span id="nav_logo">一般社団法人 サーキュラー・ラボ・広島</span>
   </a>
   <!-- 並び順はページ内のセクション順に合わせる。
        法人会員の獲得が最優先課題のため Join Us を塗りボタンで最も強く見せ、
@@ -522,7 +522,7 @@ footer p { color: inherit; }
     <a href="#about">About</a>
     <a href="#service">Service</a>
     <a href="#projects">Projects</a>
-    <a href="recruit.html">Recruit</a>
+    <a href="/recruit">Recruit</a>
     <a class="nav-cta nav-cta-primary" href="#join">会員になる</a>
     <a class="nav-cta nav-cta-ghost" href="#contact">お問い合わせ</a>
   </div>
@@ -536,7 +536,7 @@ footer p { color: inherit; }
   <a href="#about"      class="ml">About</a>
   <a href="#service"    class="ml">Service</a>
   <a href="#projects"   class="ml">Projects</a>
-  <a href="recruit.html" class="ml">Recruit</a>
+  <a href="/recruit" class="ml">Recruit</a>
   <a href="#join"       class="ml ml-cta">会員になる</a>
   <a href="#contact"    class="ml">お問い合わせ</a>
 </div>
@@ -544,12 +544,12 @@ footer p { color: inherit; }
 <main>
 <section class="hero" id="top">
   <div class="hero-inner">
-    <span class="tag" id="hero_tag"></span>
-    <h1 id="hero_h1"></h1>
-    <p class="hero-lead" id="hero_lead"></p>
-    <p class="hero-body" id="hero_body"></p>
+    <span class="tag" id="hero_tag">Circular Lab Hiroshima</span>
+    <h1 id="hero_h1"><span class="highlight">みんなで資源を循環させること<span style="white-space:nowrap">で、</span></span><span class="h1-line2">広島からやさしい未来をつくる</span></h1>
+    <p class="hero-lead" id="hero_lead">「捨てる」から「資源」へ</p>
+    <p class="hero-body" id="hero_body">企業・大学・地域が手を取り合い、<br>広島から世界へ、新しい資源循環の形を発信します。</p>
     <div class="btn-group">
-      <a class="btn btn-red" href="recruit.html">採用情報を見る</a>
+      <a class="btn btn-red" href="/recruit">採用情報を見る</a>
       <a class="btn btn-ghost" href="#contact">お問い合わせ</a>
     </div>
   </div>
@@ -558,37 +558,37 @@ footer p { color: inherit; }
   </div>
 </section>
 
-<section id="activities" hidden>
+<section id="activities">
   <div class="container">
-    <span class="tag" id="news_tag"></span>
-    <h2 id="news_title"></h2>
+    <span class="tag" id="news_tag">Activities</span>
+    <h2 id="news_title">活動レポート・お知らせ</h2>
     <div class="upcoming" id="upcoming" hidden></div>
-    <div class="news-list" id="news_list"></div>
-    <div class="news-more"><a class="btn btn-ghost" href="activities.html" id="news_more"></a></div>
+    <div class="news-list" id="news_list"><a class="news-item" href="/activities/outlets-annual-2026-10"><time class="news-date" datetime="2026-10-15">2026.10.15</time><span class="news-badges"><span class="badge badge-project">PCCP</span></span><span class="news-item-title">THE OUTLETS HIROSHIMAで紙コップの回収・再資源化を通年運用として開始</span></a><a class="news-item" href="/activities/seminar-2026-08-report"><time class="news-date" datetime="2026-08-28">2026.08.28</time><span class="news-item-title">勉強会「生分解性プラスチックについて」を開催しました</span></a><a class="news-item" href="/activities/seminar-2026-08"><time class="news-date" datetime="2026-07-31">2026.07.31</time><span class="news-item-title">8月セミナー「生分解性プラスチックの基礎から資源循環まで」を開催します</span></a></div>
+    <div class="news-more"><a class="btn btn-ghost" href="/activities" id="news_more">すべての記事を見る</a></div>
   </div>
 </section>
 
 <!-- About = 旧 Mission ＋ 旧 Member。ナビを減らすため1セクションに統合した -->
 <section id="about">
   <div class="container">
-    <span class="tag" id="mission_tag"></span>
+    <span class="tag" id="mission_tag">About</span>
     <div class="mission-inner">
       <div class="mission-letter" aria-hidden="true">M</div>
       <div>
-        <h2 id="mission_title"></h2>
-        <p  id="mission_text"></p>
+        <h2 id="mission_title"><span class="highlight">私たちの使命</span></h2>
+        <p  id="mission_text">私たちは、使い捨て食品容器などの廃棄物を「ゴミ」ではなく「貴重な資源」と捉え直します。単なるリサイクルにとどまらず、持続可能なビジネスモデルとして成立させる仕組みを構築することが、私たちの使命です。</p>
       </div>
     </div>
     <div class="about-members">
-      <h3 id="member_title"></h3>
+      <h3 id="member_title">メンバー</h3>
       <div class="member-grid">
         <div class="member-card">
           <div class="member-avatar"><img width="320" height="320" src="assets/member-kawamura.jpg" alt="河村 伸枝"></div>
-          <div><div class="member-role" id="m1_role"></div><div class="member-name" id="m1_name"></div><p class="member-desc" id="m1_desc"></p></div>
+          <div><div class="member-role" id="m1_role">代表理事</div><div class="member-name" id="m1_name">河村 伸枝</div><p class="member-desc" id="m1_desc">株式会社シンギ CSR広報室マネージャー。資源循環の新たなスキーム構築を目指し、叡啓大学発の本法人を共同で設立。</p></div>
         </div>
         <div class="member-card">
           <div class="member-avatar"><img width="320" height="320" src="assets/member-sadakane.jpg" alt="定金 基"></div>
-          <div><div class="member-role" id="m2_role"></div><div class="member-name" id="m2_name"></div><p class="member-desc" id="m2_desc"></p></div>
+          <div><div class="member-role" id="m2_role">理事</div><div class="member-name" id="m2_name">定金 基</div><p class="member-desc" id="m2_desc">叡啓大学 産学官連携・研究推進センター 教授・株式会社コパイロツト プロジェクトイネーブラー。プロジェクトの推進と、地域・大学・企業の連携を軸に新たな価値創造を牽引。</p></div>
         </div>
       </div>
     </div>
@@ -597,29 +597,29 @@ footer p { color: inherit; }
 
 <section id="service">
   <div class="container">
-    <span class="tag" id="service_tag"></span>
-    <h2 id="service_title"></h2>
+    <span class="tag" id="service_tag">Service</span>
+    <h2 id="service_title">一気通貫で支援する、<br>資源循環スキームの構築</h2>
     <div class="service-grid">
-      <div class="service-card"><div class="service-num">01</div><h3 id="s1_title"></h3><p id="s1_text"></p></div>
-      <div class="service-card"><div class="service-num">02</div><h3 id="s2_title"></h3><p id="s2_text"></p></div>
-      <div class="service-card"><div class="service-num">03</div><h3 id="s3_title"></h3><p id="s3_text"></p></div>
+      <div class="service-card"><div class="service-num">01</div><h3 id="s1_title">資源循環スキームの設計・構築</h3><p id="s1_text">企業の排出物特性に合わせた、回収から再資源化までの最適なルートを設計します。</p></div>
+      <div class="service-card"><div class="service-num">02</div><h3 id="s2_title">大学・学生との共同プロジェクト</h3><p id="s2_text">次世代を担う学生と共に、大学と企業をつなぐプラットフォームとして、柔軟な発想で地域に根ざしたサステナブル活動を推進します。</p></div>
+      <div class="service-card"><div class="service-num">03</div><h3 id="s3_title">循環型ビジネスモデルの創出</h3><p id="s3_text">環境負荷の低減と経済性を両立させる、継続性のあるビジネスモデルを一緒に創出します。</p></div>
     </div>
 
     <!-- サービスの補足。実際にどう進めるかを写真で見せる。
          Projects（PCCP）とは写真も文章も重ならないようにしている -->
     <div class="service-cases">
-      <h3 id="cases_title"></h3>
-      <p class="service-cases-lead" id="cases_lead"></p>
+      <h3 id="cases_title">実際の進め方</h3>
+      <p class="service-cases-lead" id="cases_lead">上記の支援を、現場ではこのように組み立てています。</p>
       <div class="case-grid">
         <div class="case-card">
           <div class="case-photo"><img width="440" height="330" src="assets/case-marathon.jpg" alt="イベント会場での使用済み容器の分別作業" loading="lazy"></div>
-          <h4 id="c1_title"></h4>
-          <p id="c1_text"></p>
+          <h4 id="c1_title">スポーツイベントでの資源回収</h4>
+          <p id="c1_text">マラソン大会の給水所で使用された紙コップを全数回収。古紙再生メーカーと連携し、トイレットペーパーへと再生するサイクルを実現しました。</p>
         </div>
         <div class="case-card">
           <div class="case-photo"><img width="440" height="330" src="assets/case-collection.jpg" alt="商業施設フードコートに設置した紙コップの回収ボックス" loading="lazy"></div>
-          <h4 id="c2_title"></h4>
-          <p id="c2_text"></p>
+          <h4 id="c2_title">商業施設での実証実験</h4>
+          <p id="c2_text">アウトレットモールのフードコートにて、給水用紙コップを「資源」として分別回収。日常の風景から資源を守る仕組みを運用しています。</p>
         </div>
       </div>
     </div>
@@ -628,8 +628,8 @@ footer p { color: inherit; }
 
 <section id="projects">
   <div class="container">
-    <span class="tag" id="project_tag"></span>
-    <h2 id="project_title"></h2>
+    <span class="tag" id="project_tag">Projects</span>
+    <h2 id="project_title">構想で終わらせない。</h2>
     <div class="project-grid">
       <a class="project-card" href="pccp/">
         <!-- 何のプロジェクトか一目で伝えるため、回収BOXではなく紙コップそのものを出す -->
@@ -637,12 +637,12 @@ footer p { color: inherit; }
         <div>
           <!-- id は proj1_ 始まり。会員プラン側が p1_/p2_ を使っているため衝突させない。
                並びは /pccp/ のヒーローと揃えて「略称は小さく、正式名称を主役に」 -->
-          <span class="project-abbr" id="proj1_abbr"></span>
-          <h3 class="project-name" id="proj1_name"></h3>
-          <p class="project-tagline" id="proj1_tagline"></p>
-          <p id="proj1_text"></p>
-          <p class="project-note" id="proj1_note"></p>
-          <span class="project-link" id="proj1_link"></span>
+          <span class="project-abbr" id="proj1_abbr">PCCP</span>
+          <h3 class="project-name" id="proj1_name">Paper Cup Circulation Partnership</h3>
+          <p class="project-tagline" id="proj1_tagline">使用済みの紙コップを、燃やさずに回す</p>
+          <p id="proj1_text">フードコートやイベント会場で使われた紙コップは、そのほとんどが焼却されています。PCCPは対象を紙コップ1点に絞り、集める・分ける・再生するまでを広島の中でつなぎ直すプロジェクトです。</p>
+          <p class="project-note" id="proj1_note">紙コップは本来リサイクルできる紙資源ですが、分別の難しさと回収コストが循環を止めています。商業施設・大学・地域企業・回収事業者が役割を分け合い、現場で無理なく続く運用を実証しながら組み立てています。</p>
+          <span class="project-link" id="proj1_link">くわしく見る →</span>
         </div>
       </a>
     </div>
@@ -651,14 +651,14 @@ footer p { color: inherit; }
 
 <section id="join" class="join">
   <div class="container">
-    <span class="tag" id="join_tag"></span>
-    <h2 id="join_title"></h2>
-    <p  id="join_text"></p>
+    <span class="tag" id="join_tag">Join Us</span>
+    <h2 id="join_title">共に、次の当たり前をつくりませんか？</h2>
+    <p  id="join_text">私たちは、広島から「捨てる」をなくす挑戦を続けています。この活動をより広げ、持続可能なものにするために、私たちの理念に共感し、共に活動してくださる法人会員を募集しています。</p>
     <!-- 会員企業。増減があったらこのブロックを直接編集してください。
          パートナー会員 = ロゴ（assets/members/）、メンバー会員 = 社名テキスト -->
     <div class="members">
       <div class="members-tag">Partner</div>
-      <p class="members-title" id="partner_members_title"></p>
+      <p class="members-title" id="partner_members_title">パートナー法人会員</p>
       <!-- ロゴと社名をまとめて1つのリンクにしている（どちらを押しても各社サイトへ） -->
       <div class="logo-grid">
         <a class="logo-item" href="https://kiriharayoki.co.jp/" target="_blank" rel="noopener noreferrer">
@@ -702,61 +702,61 @@ footer p { color: inherit; }
 
     <div class="members">
       <div class="members-tag">Member</div>
-      <p class="members-title" id="regular_members_title"></p>
+      <p class="members-title" id="regular_members_title">メンバー法人会員</p>
       <div class="name-grid">
         <a class="name-card" href="http://kurata-filing.co.jp/" target="_blank" rel="noopener noreferrer">蔵田ファイリング株式会社</a>
         <a class="name-card" href="https://www.o-econos.com/" target="_blank" rel="noopener noreferrer">株式会社オガワエコノス</a>
       </div>
     </div>
     <div class="plans-head">
-      <div class="members-tag" id="plans_tag"></div>
-      <p class="members-title" id="plans_title"></p>
+      <div class="members-tag" id="plans_tag">Membership</div>
+      <p class="members-title" id="plans_title">会費とご入会について</p>
     </div>
-    <div class="join-note" id="join_note"></div>
+    <div class="join-note" id="join_note">皆様のご参加が、広島の未来をつくる力になります。会費やお手続きの詳細については、下記のお問い合わせ先までお気軽にご連絡ください。</div>
     <div class="join-plans">
       <div class="plan-card">
-        <div class="plan-badge" id="p1_badge"></div>
-        <div class="plan-name"  id="p1_name"></div>
-        <div class="plan-fee"   id="p1_fee"></div>
-        <div class="plan-note"  id="p1_note"></div>
+        <div class="plan-badge" id="p1_badge">Member</div>
+        <div class="plan-name"  id="p1_name">メンバー法人会員</div>
+        <div class="plan-fee"   id="p1_fee">月額 10,000円</div>
+        <div class="plan-note"  id="p1_note">1年間のご継続を前提とした通年会員制です</div>
         <div class="plan-label">社員啓発活動</div>
-        <ul class="plan-items"><li id="p1_i1"></li><li id="p1_i2"></li></ul>
+        <ul class="plan-items"><li id="p1_i1">当法人が行うプロジェクトでの啓発活動に参加（ボランティア）</li><li id="p1_i2">年次報告会・交流会への参加（3名まで）</li></ul>
         <div class="plan-label">広報活動</div>
-        <ul class="plan-items"><li id="p1_i3"></li></ul>
+        <ul class="plan-items"><li id="p1_i3">当法人ホームページへの社名掲載（テキストのみ）</li></ul>
       </div>
       <div class="plan-card featured">
-        <div class="plan-badge" id="p2_badge" style="background:rgba(240,120,32,0.4);"></div>
-        <div class="plan-name"  id="p2_name"></div>
-        <div class="plan-fee"   id="p2_fee"></div>
-        <div class="plan-note"  id="p2_note"></div>
+        <div class="plan-badge" id="p2_badge" style="background:rgba(240,120,32,0.4);">Partner</div>
+        <div class="plan-name"  id="p2_name">パートナー法人会員</div>
+        <div class="plan-fee"   id="p2_fee">月額 30,000円</div>
+        <div class="plan-note"  id="p2_note">1年間のご継続を前提とした通年会員制です</div>
         <div class="plan-label">社員啓発活動</div>
-        <ul class="plan-items"><li id="p2_i1"></li><li id="p2_i2"></li><li id="p2_i3"></li><li id="p2_i4"></li></ul>
+        <ul class="plan-items"><li id="p2_i1">当法人が行うプロジェクトでの啓発活動に参加（ボランティア）</li><li id="p2_i2">当法人が主催する有識者によるセミナー等への無料参加</li><li id="p2_i3">環境活動に関する取り組みの社内ワークショップ支援（年1回）</li><li id="p2_i4">年次報告会・交流会への参加（10名まで）</li></ul>
         <div class="plan-label">広報活動</div>
-        <ul class="plan-items"><li id="p2_i5"></li><li id="p2_i6"></li><li id="p2_i7"></li></ul>
+        <ul class="plan-items"><li id="p2_i5">当法人ホームページへのロゴ・社名掲載</li><li id="p2_i6">プレスリリースへの共同名義掲載</li><li id="p2_i7">リサイクルプロダクトへの社名掲載（年に1回）</li></ul>
       </div>
     </div>
     <div class="join-uses">
-      <h3 id="uses_title"></h3>
-      <ul><li id="use1"></li><li id="use2"></li><li id="use3"></li></ul>
+      <h3 id="uses_title">会費の使途</h3>
+      <ul><li id="use1">地域や学校と連携した資源回収プロジェクトの運営</li><li id="use2">次世代を担う学生との共同研究・啓発活動の推進</li><li id="use3">循環型社会を実現するための実証実験費用</li></ul>
     </div>
   </div>
 </section>
 
 <section id="contact" class="contact">
   <div class="container">
-    <span class="tag" id="contact_tag"></span>
-    <h2 id="contact_title"></h2>
-    <p  id="contact_text"></p>
-    <div class="org-info" id="org_info"></div>
-    <a class="btn btn-red" id="contact_btn"></a>
+    <span class="tag" id="contact_tag">Contact</span>
+    <h2 id="contact_title">お問い合わせ</h2>
+    <p  id="contact_text">事業連携・取材・ご質問など、お気軽にご連絡ください。</p>
+    <div class="org-info" id="org_info"><span class="org-eyebrow">叡啓大学発ベンチャー</span>一般社団法人サーキュラー・ラボ・広島<br>広島県広島市中区幟町1-5 叡啓大学内<br><a href="https://clh.or.jp/">https://clh.or.jp/</a></div>
+    <a class="btn btn-red" id="contact_btn" href="mailto:info@clh.or.jp">お問い合わせ</a>
   </div>
 </section>
 
 </main>
 
 <footer>
-  <p id="footer_text"></p>
-  <small class="footer-version" id="footer_version"></small>
+  <p id="footer_text">© 2026 一般社団法人 サーキュラー・ラボ・広島 All Rights Reserved.</p>
+  <small class="footer-version" id="footer_version">v1.31.0</small>
 </footer>
 
 <script>
@@ -841,7 +841,7 @@ footer p { color: inherit; }
               + '</div>'
               + '<div class="upcoming-title">' + esc(item.title) + '</div>';
     return item.id
-      ? '<a class="upcoming-item" href="activities.html?id=' + encodeURIComponent(item.id) + '">'
+      ? '<a class="upcoming-item" href="/activities/' + encodeURIComponent(item.id) + '">'
         + inner + '<div class="upcoming-more">' + esc(content.upcoming_more || '') + ' →</div></a>'
       : '<div class="upcoming-item">' + inner + '</div>';
   }
@@ -854,7 +854,7 @@ footer p { color: inherit; }
               + (badges ? '<span class="news-badges">' + badges + '</span>' : '')
               + '<span class="news-item-title">' + esc(item.title) + '</span>';
     return item.id
-      ? '<a class="news-item" href="activities.html?id=' + encodeURIComponent(item.id) + '">' + inner + '</a>'
+      ? '<a class="news-item" href="/activities/' + encodeURIComponent(item.id) + '">' + inner + '</a>'
       : '<div class="news-item">' + inner + '</div>';
   }
 

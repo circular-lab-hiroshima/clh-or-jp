@@ -125,7 +125,8 @@ var content = {
   footer_text: "© 2026 一般社団法人 サーキュラー・ラボ・広島 All Rights Reserved.",
 
   // バージョン（フッターに極小表示）
-  // ★ここを変えたら、index.html / activities.html / recruit.html / 404.html の
-  //   <script src="...?v=..."> も同じ値に更新すること（キャッシュ対策）
-  version: "1.30.2",
+  // ★このファイルを変えたら、リポジトリ直下で node tools/build.mjs を実行すること。
+  //   各HTMLへの文言の埋め込みと、<script src="...?v=..."> の値（キャッシュ対策）を
+  //   この version にそろえる作業を自動で行う。
+  version: "1.31.0",
 }

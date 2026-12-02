@@ -4,13 +4,19 @@
     {
       "name": "static",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8910"],
+      "runtimeArgs": [
+        "tools/devserver.py",
+        "8910"
+      ],
       "port": 8910
     },
     {
       "name": "static-alt",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8911"],
+      "runtimeArgs": [
+        "tools/devserver.py",
+        "8911"
+      ],
       "port": 8911
     }
   ]
