@@ -206,8 +206,8 @@ title: 「令和7年度 中国四国地方資源循環自治体フォーラム�
 
 ### 発表資料・録画
 
-[発表の録画を見る（叡啓大学の発表は1:16:43から）](https://youtu.be/Bh_wawJxATU?t=4603)
-[パネルディスカッションの録画を見る（1:21:40から）](https://youtu.be/Bh_wawJxATU?t=4900)
+[発表の録画を見る（叡啓大学の発表は1:16:45から）](https://www.youtube.com/watch?v=Bh_wawJxATU&t=4605s)
+[パネルディスカッションの録画を見る（1:21:40から）](https://www.youtube.com/watch?v=Bh_wawJxATU&t=4900s)
 [第二部の発表資料（PDF・資料2の後半に収録）](https://www.jwrf.or.jp/5176124ac5c1dada2319c0d6648baaf0a71e3a81.pdf)
 [フォーラムの講演資料・アーカイブ配信ページ](https://www.jwrf.or.jp/SJJ-forum20260113-DW.html)
 
