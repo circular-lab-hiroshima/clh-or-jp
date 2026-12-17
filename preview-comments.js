@@ -1,7 +1,7 @@
 /* テスト環境（preview.clh.or.jp など本番以外）で「ここを直したい」をコメントできる機能。
  *
  * 使い方: 右下の「コメント」→「＋ 場所を選んでコメント」→ ページ上の要素をクリック → 名前と本文を送信。
- * ページ上に番号付きのピンが立ち、一覧から「対応済み」にしたり削除したりできる。
+ * ページ上に番号付きのピンが立ち、一覧から返信（どう直したか）を書いたり、「対応済み」にしたり削除したりできる。
  * 保存先は /api/comments（functions/api/comments.js → Workers KV）。本番では何もしない。
  * 画面部品はすべて Shadow DOM の中に作り、サイトの CSS と干渉しないようにしている。
  * 利用者が書いた文字は必ず textContent で表示する（HTML として解釈しない）。
@@ -16,7 +16,7 @@
   var NAME_KEY = 'clh-preview-comment-name';
   var PATH = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
 
-  var state = { comments: [], open: false, picking: false, showResolved: false, available: true };
+  var state = { comments: [], open: false, picking: false, showResolved: false, available: true, replyingId: null };
   var host, root, ui = {};
 
   // ---------------------------------------------------------------- 小道具
@@ -107,13 +107,21 @@
     '.list{overflow:auto;padding:8px 14px 14px}',
     '.empty{color:#6A2010;padding:12px 0}',
     '.item{padding:10px 0;border-bottom:1px solid #F7E7D2;cursor:pointer}',
-    '.item.resolved{opacity:.55}',
+    '.item.resolved{opacity:.75}',
     '.meta{display:flex;align-items:center;gap:6px;font-size:11px;color:#86400A}',
     '.num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#B42020;color:#fff;font-size:11px;font-weight:700;flex:0 0 auto}',
     '.resolved .num{background:#999}',
     '.body{margin:4px 0;white-space:pre-wrap;word-break:break-word}',
     '.excerpt{font-size:11px;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.actions{display:flex;gap:6px;margin-top:6px}',
+    '.replies{margin:6px 0 0 10px;padding-left:10px;border-left:3px solid #F0D8B8}',
+    '.reply{padding:4px 0}',
+    '.reply .body{margin:2px 0 0}',
+    '.replyform{margin-top:6px;display:flex;flex-direction:column;gap:6px}',
+    '.replyform input[type=text],.replyform textarea{width:100%;padding:6px 8px;border:1px solid #F0D8B8;border-radius:6px;font-size:13px;color:#380C0C;background:#fff}',
+    '.replyform textarea{height:72px;resize:vertical}',
+    '.replyform .chk{display:flex;align-items:center;gap:6px;font-size:12px}',
+    '.replyform .row{display:flex;justify-content:flex-end;gap:6px}',
     '.opts{display:flex;align-items:center;gap:6px;padding:8px 14px;border-top:1px solid #F0D8B8;font-size:12px}',
     '.err{padding:8px 14px;background:#FFF1F1;color:#B42020;font-size:12px}',
     '.pin{position:absolute;z-index:2147482000;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#B42020;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center}',
@@ -195,7 +203,10 @@
         ]),
         el('div', { class: 'body', text: c.body }),
         el('div', { class: 'excerpt', text: t ? '対象: ' + (c.excerpt || c.selector) : '対象の要素が見つかりません（' + (c.excerpt || c.selector || '不明') + '）' }),
+        repliesEl(c),
+        state.replyingId === c.id ? replyForm(c) : null,
         el('div', { class: 'actions' }, [
+          state.replyingId === c.id ? null : el('button', { class: 'btn small', type: 'button', text: '返信・対応内容', on: { click: function (e) { e.stopPropagation(); state.replyingId = c.id; render(); focusItem(c.id); } } }),
           el('button', { class: 'btn small', type: 'button', text: c.resolved ? '未対応に戻す' : '対応済みにする', on: { click: function (e) { e.stopPropagation(); setResolved(c, !c.resolved); } } }),
           el('button', { class: 'btn small', type: 'button', text: '削除', on: { click: function (e) { e.stopPropagation(); remove(c); } } })
         ])
@@ -207,6 +218,46 @@
     var cb = el('input', { type: 'checkbox', id: 'sr', on: { change: function () { state.showResolved = cb.checked; render(); } } });
     cb.checked = state.showResolved;
     ui.panel.appendChild(el('label', { class: 'opts', for: 'sr' }, [cb, el('span', { text: '対応済みも表示（' + resolvedCount + '件）' })]));
+  }
+
+  // 返信（どう直したか等）の表示
+  function repliesEl(c) {
+    if (!c.replies || !c.replies.length) return null;
+    return el('div', { class: 'replies' }, c.replies.map(function (r) {
+      return el('div', { class: 'reply' }, [
+        el('div', { class: 'meta', text: '↳ ' + r.name + ' ・ ' + fmtDate(r.created) }),
+        el('div', { class: 'body', text: r.body })
+      ]);
+    }));
+  }
+  function replyForm(c) {
+    var name = el('input', { type: 'text', maxlength: '40', placeholder: 'お名前' });
+    name.value = storage(true);
+    var body = el('textarea', { maxlength: '2000', placeholder: 'どう直したか・返事など' });
+    var done = el('input', { type: 'checkbox' });
+    done.checked = !c.resolved;
+    var send = el('button', { class: 'btn primary small', type: 'button', text: '返信する' });
+    var cancel = el('button', { class: 'btn small', type: 'button', text: 'キャンセル', on: { click: function () { state.replyingId = null; render(); } } });
+    var box = el('div', { class: 'replyform', on: { click: function (e) { e.stopPropagation(); } } }, [
+      name, body,
+      el('label', { class: 'chk' }, [done, el('span', { text: c.resolved ? '（対応済みのまま）' : 'あわせて対応済みにする' })]),
+      el('div', { class: 'row' }, [cancel, send])
+    ]);
+    if (c.resolved) done.parentNode.hidden = true;
+    setTimeout(function () { body.focus(); }, 0);
+    send.addEventListener('click', function () {
+      if (!body.value.trim()) { body.focus(); return; }
+      send.disabled = true;
+      storage(false, name.value.trim());
+      var payload = { reply: { name: name.value.trim(), body: body.value } };
+      if (!c.resolved && done.checked) payload.resolved = true;
+      api('PATCH', '?id=' + encodeURIComponent(c.id), payload).then(function (data) {
+        Object.assign(c, data.comment, { _local: true });
+        state.replyingId = null;
+        render();
+      }).catch(function (e) { send.disabled = false; showError('返信できませんでした: ' + e.message); });
+    });
+    return box;
   }
 
   function numberOf(c) { return state.comments.indexOf(c) + 1; }

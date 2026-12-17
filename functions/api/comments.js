@@ -2,7 +2,7 @@
 //
 //   GET    /api/comments              … 全コメントの一覧（?path=/xxx でページを絞り込み）
 //   POST   /api/comments              … コメントを追加
-//   PATCH  /api/comments?id=<id>      … 対応済み（resolved）の切り替え
+//   PATCH  /api/comments?id=<id>      … 対応済み（resolved）の切り替え・返信（対応内容）の追加
 //   DELETE /api/comments?id=<id>      … コメントを削除
 //
 // 保存先は Workers KV（バインディング名 COMMENTS）。Cloudflare 側で preview 環境にだけ
@@ -104,7 +104,17 @@ export async function onRequest({ request, env }) {
   if (method === 'PATCH') {
     let data;
     try { data = await request.json(); } catch { return json({ error: 'invalid json' }, 400); }
-    const comment = { ...current, resolved: !!data.resolved, updated: new Date().toISOString() };
+    const now = new Date().toISOString();
+    const comment = { ...current, updated: now };
+    if (typeof data.resolved === 'boolean') comment.resolved = data.resolved;
+    // 対応内容などの返信を1件追加する（{ reply: { name, body } }）
+    if (data.reply && typeof data.reply === 'object') {
+      const body = str(data.reply.body, LIMITS.body);
+      if (!body) return json({ error: '返信の本文を入力してください' }, 400);
+      const replies = Array.isArray(current.replies) ? current.replies.slice(-49) : [];
+      replies.push({ name: str(data.reply.name, LIMITS.name) || '名無し', body, created: now });
+      comment.replies = replies;
+    }
     await kv.put(id, JSON.stringify(comment));
     return json({ comment });
   }
