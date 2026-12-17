@@ -26,9 +26,8 @@ var content = {
   mission_title: "私たちの使命",
   mission_text: "私たちは、使い捨て食品容器などの廃棄物を「ゴミ」ではなく「貴重な資源」と捉え直します。単なるリサイクルにとどまらず、持続可能なビジネスモデルとして成立させる仕組みを構築することが、私たちの使命です。",
 
-  // サービス
-  service_tag: "Service",
-  service_title: "一気通貫で支援する、\n資源循環スキームの構築",
+  // 私たちの支援（ヒーローの下段に3列で表示）
+  service_title: "一気通貫で支援する、資源循環スキームの構築",
   service_item1_title: "資源循環スキームの設計・構築",
   service_item1_text: "排出される容器の種類や量、現場の動線に合わせて、回収から再資源化までのルートを設計します。",
   service_item2_title: "大学・学生との共同プロジェクト",
@@ -36,10 +35,10 @@ var content = {
   service_item3_title: "循環型ビジネスモデルの創出",
   service_item3_text: "協賛や役割分担を組み合わせ、環境への負荷を減らしながら、費用の面でも続けられる仕組みをつくります。",
 
-  // いま動いているプロジェクト（Service の中に表示。増えたら proj2_ 以降を足してください）
+  // いま動いているプロジェクト（増えたら proj2_ 以降を足してください）
   projects_tag: "Projects",
   projects_title: "いま動いているプロジェクト",
-  projects_lead: "上の3つの支援を、まずは紙コップという身近な容器で形にしています。",
+  projects_lead: "私たちの支援を、まずは紙コップという身近な容器で形にしています。",
   proj1_abbr: "PCCP",
   proj1_name: "Paper Cup Circulation Partnership",
   proj1_tagline: "使用済みの紙コップを、燃やさずに回す",
@@ -142,5 +141,5 @@ var content = {
   // ★このファイルを変えたら、リポジトリ直下で node tools/build.mjs を実行すること。
   //   各HTMLへの文言の埋め込みと、<script src="...?v=..."> の値（キャッシュ対策）を
   //   この version にそろえる作業を自動で行う。
-  version: "1.35.1",
+  version: "1.36.0",
 }
