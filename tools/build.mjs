@@ -263,7 +263,8 @@ function articleHead(head, a, col) {
 // <script> の中身は書き換えない（JS の文字列 '<a href="' + url … まで壊してしまうため。
 // ページ内のスクリプトは実行時に自前でパスを直している）
 function absolutizePaths(html) {
-  return html.split(/(<script\b[^>]*>[\s\S]*?<\/script>)/i).map((part, i) => (i % 2 ? part :
+  // 開始タグ <script src="..."> の属性は書き換え対象。中身（〜</script> の手前まで）だけを除外する
+  return html.split(/(?<=<script\b[^>]*>)([\s\S]*?)(?=<\/script>)/i).map((part, i) => (i % 2 ? part :
     part.replace(/(src|href)="(?![a-z][a-z0-9+.-]*:|\/|#)([^"]*)"/gi, (_, attr, url) => {
       if (url === 'index.html') url = '';
       else if (url.startsWith('index.html#')) url = url.slice('index.html'.length);
