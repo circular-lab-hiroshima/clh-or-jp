@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+# 理事・メンバーの顔写真は、検索結果のサムネイルや画像検索に使わせない
+# （Bing がトップページの代表画像として顔写真を出していたため）
+Disallow: /assets/member-
 
 Sitemap: https://clh.or.jp/sitemap.xml
