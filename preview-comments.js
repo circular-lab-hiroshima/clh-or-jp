@@ -93,6 +93,7 @@
   // ---------------------------------------------------------------- 描画
   var CSS_TEXT = [
     ':host{all:initial}',
+    '[hidden]{display:none!important}',
     '*{box-sizing:border-box;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}',
     '.fab{position:fixed;right:12px;bottom:52px;z-index:2147483000;padding:10px 18px;border:0;border-radius:999px;background:#B42020;color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}',
     '.fab .n{display:inline-block;min-width:20px;margin-left:8px;padding:1px 6px;border-radius:999px;background:#fff;color:#B42020;font-size:11px}',
