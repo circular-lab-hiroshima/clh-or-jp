@@ -232,9 +232,9 @@ if (location.hash.length > 1) {
   }, 1200);
 }
 </script>
-<script src="content.js?v=1.34.1"></script>
-<script src="news.js?v=1.34.1"></script>
-<script src="preview-badge.js?v=1.34.1"></script>
+<script src="content.js?v=1.35.0"></script>
+<script src="news.js?v=1.35.0"></script>
+<script src="preview-badge.js?v=1.35.0"></script>
 <style>
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 
@@ -515,17 +515,21 @@ a.upcoming-item:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgb
 .service-card p  { font-size: 13px; margin-top: 8px; }
 
 /* Service の補足として置く取り組み例。サービス3つより一段弱い扱いにする */
-.service-cases { margin-top: 64px; padding-top: 48px; border-top: 1px solid var(--border); }
-.service-projects { margin-top: 64px; padding-top: 48px; border-top: 1px solid var(--border); scroll-margin-top: 80px; }
+.service-projects { margin-top: 88px; scroll-margin-top: 80px; }
 .service-projects h3 { font-size: var(--fs-xl); margin-top: 8px; }
+.service-projects-lead { font-size: var(--fs-sm); margin-top: 10px; }
 .service-projects .project-grid { margin-top: 28px; }
-.service-cases h3 { font-size: var(--fs-lg); margin-bottom: 8px; }
-.service-cases-lead { font-size: var(--fs-sm); margin-bottom: 8px; }
-.case-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 28px; }
+/* PCCP のこれまで（活動レポートへのリンク付きカード） */
+.case-heading { margin-top: 48px; font-size: 15px; font-weight: 800; color: var(--red-dark); }
+.case-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 16px; }
 .case-card {
-  background: var(--white); border: 1px solid var(--border);
+  display: block; background: var(--white); border: 1px solid var(--border);
   border-radius: var(--radius-lg); padding: 24px; overflow: hidden;
+  text-decoration: none; color: inherit; transition: transform .2s, border-color .2s;
 }
+a.case-card:hover { transform: translateY(-2px); border-color: var(--orange); }
+.case-meta { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--orange-dk); margin-bottom: 6px; }
+.case-link { display: inline-block; margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--orange-dk); }
 .case-photo {
   aspect-ratio: 4 / 3; border-radius: var(--radius-md); overflow: hidden;
   margin-bottom: 20px; background: var(--red-light); border: 1px solid var(--border);
@@ -557,9 +561,9 @@ a.project-card:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba
 /* .project-card p より後ろかつ同等以上の詳細度でないと上書きされる */
 .project-card .project-tagline { margin-top: 12px; font-size: 16px; font-weight: 700; color: var(--red-dark); }
 .project-card .project-tagline + p { margin-top: 12px; }
-/* 実績は地の文として置く。矢印付きの箇条書きにすると個別記事へのリンクに見えてしまう */
+/* 補足は地の文として置く（区切り線は入れない） */
 .project-note {
-  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+  margin-top: 14px;
   font-size: 13px; line-height: 1.8; color: var(--red-mid);
 }
 .project-link { display: inline-block; margin-top: 20px; font-size: 13px; font-weight: 700; color: var(--orange-dk); }
@@ -714,6 +718,7 @@ p, li { text-wrap: pretty; }
   <div class="nav-links">
     <a href="#activities">Activities</a>
     <a href="#service">Service</a>
+    <a href="#projects">Projects</a>
     <a href="#interview">Interview</a>
     <a href="/recruit">Recruit</a>
     <a class="nav-cta nav-cta-primary" href="#join">会員になる</a>
@@ -727,6 +732,7 @@ p, li { text-wrap: pretty; }
 <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
   <a href="#activities" class="ml">Activities</a>
   <a href="#service"    class="ml">Service</a>
+  <a href="#projects"    class="ml">Projects</a>
   <a href="#interview"   class="ml">Interview</a>
   <a href="/recruit" class="ml">Recruit</a>
   <a href="#join"       class="ml ml-cta">会員になる</a>
@@ -780,35 +786,17 @@ p, li { text-wrap: pretty; }
     <span class="tag" id="service_tag">Service</span>
     <h2 id="service_title">一気通貫で支援する、<br>資源循環スキームの構築</h2>
     <div class="service-grid">
-      <div class="service-card"><div class="service-num">01</div><h3 id="s1_title">資源循環スキームの設計・構築</h3><p id="s1_text">企業の排出物特性に合わせた、回収から再資源化までの最適なルートを設計します。</p></div>
-      <div class="service-card"><div class="service-num">02</div><h3 id="s2_title">大学・学生との共同プロジェクト</h3><p id="s2_text">次世代を担う学生と共に、大学と企業をつなぐプラットフォームとして、柔軟な発想で地域に根ざしたサステナブル活動を推進します。</p></div>
-      <div class="service-card"><div class="service-num">03</div><h3 id="s3_title">循環型ビジネスモデルの創出</h3><p id="s3_text">環境負荷の低減と経済性を両立させる、継続性のあるビジネスモデルを一緒に創出します。</p></div>
+      <div class="service-card"><div class="service-num">01</div><h3 id="s1_title">資源循環スキームの設計・構築</h3><p id="s1_text">排出される容器の種類や量、現場の動線に合わせて、回収から再資源化までのルートを設計します。</p></div>
+      <div class="service-card"><div class="service-num">02</div><h3 id="s2_title">大学・学生との共同プロジェクト</h3><p id="s2_text">大学と企業のあいだに立ち、学生の提案を現場で試せる形にします。地域に根ざした取り組みを、学生と一緒に進めます。</p></div>
+      <div class="service-card"><div class="service-num">03</div><h3 id="s3_title">循環型ビジネスモデルの創出</h3><p id="s3_text">協賛や役割分担を組み合わせ、環境への負荷を減らしながら、費用の面でも続けられる仕組みをつくります。</p></div>
     </div>
 
-    <!-- サービスの補足。実際にどう進めるかを写真で見せる。
-         下の Projects（PCCP）とは写真も文章も重ならないようにしている -->
-    <div class="service-cases">
-      <h3 id="cases_title">実際の進め方</h3>
-      <p class="service-cases-lead" id="cases_lead">上記の支援を、現場ではこのように組み立てています。</p>
-      <div class="case-grid">
-        <div class="case-card">
-          <div class="case-photo"><img width="440" height="330" src="assets/case-marathon.jpg" alt="イベント会場での使用済み容器の分別作業" loading="lazy"></div>
-          <h4 id="c1_title">スポーツイベントでの資源回収</h4>
-          <p id="c1_text">マラソン大会の給水所で使用された紙コップを全数回収。古紙再生メーカーと連携し、トイレットペーパーへと再生するサイクルを実現しました。</p>
-        </div>
-        <div class="case-card">
-          <div class="case-photo"><img width="440" height="330" src="assets/case-collection.jpg" alt="商業施設フードコートに設置した紙コップの回収ボックス" loading="lazy"></div>
-          <h4 id="c2_title">商業施設での実証実験</h4>
-          <p id="c2_text">アウトレットモールのフードコートにて、給水用紙コップを「資源」として分別回収。日常の風景から資源を守る仕組みを運用しています。</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Projects：自分たちが動かしているプロジェクト。Service と1つのセクションにまとめた。
+    <!-- いま動いているプロジェクト。Service と1つのセクションにまとめた（区切り線は使わず余白で分ける）。
          旧リンク（/#projects）はここに着地する -->
     <div class="service-projects" id="projects">
       <span class="tag" id="project_tag">Projects</span>
-      <h3 id="project_title">構想で終わらせない。</h3>
+      <h3 id="project_title">いま動いているプロジェクト</h3>
+      <p class="service-projects-lead" id="project_lead">上の3つの支援を、まずは紙コップという身近な容器で形にしています。</p>
       <div class="project-grid">
         <a class="project-card" href="pccp/">
           <!-- 何のプロジェクトか一目で伝えるため、回収BOXではなく紙コップそのものを出す -->
@@ -823,6 +811,25 @@ p, li { text-wrap: pretty; }
             <p class="project-note" id="proj1_note">紙コップは本来リサイクルできる紙資源ですが、分別の難しさと回収コストが循環を止めています。商業施設・大学・地域企業・回収事業者が役割を分け合い、現場で無理なく続く運用を実証しながら組み立てています。</p>
             <span class="project-link" id="proj1_link">くわしく見る →</span>
           </div>
+        </a>
+      </div>
+
+      <!-- PCCP のこれまで。事実は news.md の各記事に合わせ、カードから記事へ飛べるようにする -->
+      <p class="case-heading" id="cases_title">PCCP のこれまで</p>
+      <div class="case-grid">
+        <a class="case-card" href="/activities/bay-marathon">
+          <div class="case-photo"><img width="837" height="626" src="assets/photos/cups-at-water-station.jpg" alt="広島ベイマラソン大会の給水所に並べられた紙コップ" loading="lazy"></div>
+          <span class="case-meta" id="c1_meta">2025年11月 ／ 広島ベイマラソン大会</span>
+          <h4 id="c1_title">給水所の紙コップ48kgを回収し、トイレットペーパーへ</h4>
+          <p id="c1_text">給水所の近くで、捨てられたごみを紙コップとそれ以外に分けて回収。集めた紙コップは製紙会社でトイレットペーパーとティッシュペーパーに生まれ変わりました。</p>
+          <span class="case-link" id="c1_link">活動レポートを読む →</span>
+        </a>
+        <a class="case-card" href="/activities/outlets-annual-2026-10">
+          <div class="case-photo"><img width="440" height="330" src="assets/case-collection.jpg" alt="THE OUTLETS HIROSHIMAのフードコートに置いた紙コップの回収BOX「ゴミじゃない箱」" loading="lazy"></div>
+          <span class="case-meta" id="c2_meta">2026年3月〜 ／ THE OUTLETS HIROSHIMA</span>
+          <h4 id="c2_title">フードコートの紙コップ回収を、実証から通年運用へ</h4>
+          <p id="c2_text">叡啓大学の学生の提案をもとに、回収BOX「ゴミじゃない箱」を設置。約3か月の実証実験を経て、2026年10月から通年の運用に移りました。</p>
+          <span class="case-link" id="c2_link">活動レポートを読む →</span>
         </a>
       </div>
     </div>
@@ -968,7 +975,7 @@ p, li { text-wrap: pretty; }
 
 <footer>
   <p id="footer_text">© 2026 一般社団法人 サーキュラー・ラボ・広島 All Rights Reserved.</p>
-  <small class="footer-version" id="footer_version">v1.34.1</small>
+  <small class="footer-version" id="footer_version">v1.35.0</small>
 </footer>
 
 <script>
@@ -1080,18 +1087,17 @@ p, li { text-wrap: pretty; }
   s('s1_title', content.service_item1_title); s('s1_text', content.service_item1_text);
   s('s2_title', content.service_item2_title); s('s2_text', content.service_item2_text);
   s('s3_title', content.service_item3_title); s('s3_text', content.service_item3_text);
-  // Service の補足（取り組み例）
-  s('cases_title', content.cases_title); s('cases_lead', content.cases_lead);
-  s('c1_title', content.case1_title); s('c1_text', content.case1_text);
-  s('c2_title', content.case2_title); s('c2_text', content.case2_text);
-
-  // Projects（見出しのハイライトは Hero と Mission だけに絞っている）
-  s('project_tag', content.projects_tag);
-  s('project_title', content.projects_title);
+  // いま動いているプロジェクト（Service の中。見出しのハイライトは Hero だけに絞っている）
+  s('project_tag', content.projects_tag); s('project_title', content.projects_title); s('project_lead', content.projects_lead);
   s('proj1_abbr', content.proj1_abbr); s('proj1_name', content.proj1_name);
   s('proj1_tagline', content.proj1_tagline);
   s('proj1_text', content.proj1_text); s('proj1_note', content.proj1_note);
   setText('proj1_link', (content.proj1_link || '') + ' →');
+  // PCCP のこれまで
+  s('cases_title', content.cases_title);
+  s('c1_meta', content.case1_meta); s('c1_title', content.case1_title); s('c1_text', content.case1_text);
+  s('c2_meta', content.case2_meta); s('c2_title', content.case2_title); s('c2_text', content.case2_text);
+  setText('c1_link', (content.cases_link || '') + ' →'); setText('c2_link', (content.cases_link || '') + ' →');
 
   // Interview — interview.md を読み込み、新しい順に2件まで表示（読めなければセクションごと非表示）
   s('interview_tag', content.interview_tag);
@@ -1194,9 +1200,9 @@ p, li { text-wrap: pretty; }
     document.querySelectorAll('.nav-links a[href^="#"]').forEach(function (a) {
       if (!a.classList.contains('nav-cta')) links[a.getAttribute('href').slice(1)] = a;
     });
-    // 判定はページ内の全セクションで行う。Join Us まで進んだら
-    // Projects が点きっぱなしになるのを防ぐため。
-    var sections = [].slice.call(document.querySelectorAll('main > section[id]'));
+    // 判定はページ内の全セクションで行う（Join Us まで進んだら点きっぱなしにならないように）。
+    // Projects は Service セクションの中のブロックなので、それも判定に含める（文書順に並ぶ）。
+    var sections = [].slice.call(document.querySelectorAll('main > section[id], main .service-projects[id]'));
     if (!sections.length) return function () {};
 
     return function update() {
