@@ -123,9 +123,7 @@ var content = {
   about_tag: "About",
   about_title: "団体概要",
 
-  // コンタクト・法人情報
-  contact_tag: "Contact",
-  contact_title: "お問い合わせ",
+  // お問い合わせ・法人情報（ページ最下部の About に表示）
   contact_text: "事業連携・取材・ご質問など、お気軽にご連絡ください。",
   // 問い合わせ導線のラベルはサイト全体で「お問い合わせ」に統一している
   contact_button: "お問い合わせ",
@@ -142,5 +140,5 @@ var content = {
   // ★このファイルを変えたら、リポジトリ直下で node tools/build.mjs を実行すること。
   //   各HTMLへの文言の埋め込みと、<script src="...?v=..."> の値（キャッシュ対策）を
   //   この version にそろえる作業を自動で行う。
-  version: "1.33.0",
+  version: "1.33.1",
 }
