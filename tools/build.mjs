@@ -10,10 +10,12 @@
  *      ブラウザで動く差し込みスクリプトをそのまま偽の DOM 上で実行し、結果を
  *      HTML に書き戻す。JavaScript を実行しない AI・クローラーにも本文が見える。
  *      ブラウザ側のスクリプトは従来どおり動き、同じ内容で上書きする。
- *   2. news.md の記事ごとに activities/<id>.html を生成する
- *      （公開URLは https://clh.or.jp/activities/<id> 。Cloudflare Pages は .html を省いて配信する）
- *      記事ごとの title / description / OGP / 構造化データ（NewsArticle）付き。
- *   3. sitemap.xml と llms.txt の記事一覧を作り直す
+ *   2. news.md の記事ごとに activities/<id>.html を、interview.md の記事ごとに interview/<id>.html を生成する
+ *      （公開URLは https://clh.or.jp/activities/<id> など。Cloudflare Pages は .html を省いて配信する）
+ *      記事ごとの title / description / OGP / 構造化データ（NewsArticle／Article）付き。
+ *   3. sitemap.xml と llms.txt の記事・インタビュー・会員企業の一覧を作り直す
+ *   4'. 構造化データ（JSON-LD）を整える：団体情報（会員企業・理事を含む）を index.html から全ページにそろえ、
+ *      一覧ページ（/activities・/interview）には掲載記事の ItemList を入れる
  *   4. 全HTMLの <script src="...?v=x.y.z"> を content.js の version にそろえる
  *
  * 記事・文言・会員企業などを変えたら、コミット前に必ず実行すること。
@@ -26,7 +28,6 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://clh.or.jp';
 const SITE_NAME = 'サーキュラー・ラボ・広島';
-const ARTICLE_DIR = 'activities';
 
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const write = (p, s) => {
@@ -46,7 +47,14 @@ vm.runInNewContext(read('news.js'), { window: newsWindow });
 const CLHNews = newsWindow.CLHNews;
 const newsText = read('news.md');
 const articles = CLHNews.parseNews(newsText).filter((a) => a.id);
-const version = content.version;
+const interviewText = read('interview.md');
+const interviews = CLHNews.parseNews(interviewText).filter((a) => a.id);
+
+// 記事の種類ごとの設定（テンプレート・出力先・パンくず・構造化データの型）
+const COLLECTIONS = [
+  { dir: 'activities', template: 'activities.html', items: articles, label: content.news_title, type: 'NewsArticle' },
+  { dir: 'interview', template: 'interview.html', items: interviews, label: 'インタビュー', type: 'Article' },
+];const version = content.version;
 
 const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -129,7 +137,8 @@ async function runPageScript(html, { search = '', articleId = null } = {}) {
     get title() { return title || ''; },
   };
   const location = { search, hash: '', replace: noop, href: ORIGIN + '/' };
-  const fetch = () => Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(newsText) });
+  const fetch = (url) => Promise.resolve({ ok: true, status: 200,
+    text: () => Promise.resolve(String(url).includes('interview.md') ? interviewText : newsText) });
   const window = { addEventListener: noop, CLHNews, content, location };
   const ctx = {
     window, document, location, fetch, content, URLSearchParams, console,
@@ -181,11 +190,12 @@ function firstImage(md) {
   return m ? { alt: m[1], src: m[2] } : null;
 }
 
-function articleHead(head, a) {
-  const url = `${ORIGIN}/${ARTICLE_DIR}/${a.id}`;
-  const title = `${a.title} | 活動レポート・お知らせ | ${SITE_NAME}`;
+function articleHead(head, a, col) {
+  const url = `${ORIGIN}/${col.dir}/${a.id}`;
+  const title = `${a.title} | ${col.label} | ${SITE_NAME}`;
   const desc = summarize(a.body);
-  const img = firstImage(a.body);
+  // 一覧用の写真（photo:）があればそれを OGP にする。なければ本文の最初の画像
+  const img = a.photo ? { src: a.photo, alt: a.company ? `${a.company} ${a.title}` : a.title } : firstImage(a.body);
   const imgPath = img && !/^https?:/.test(img.src) ? img.src.replace(/^\//, '') : null;
   const imgUrl = img ? (imgPath ? `${ORIGIN}/${imgPath}` : img.src) : `${ORIGIN}/assets/og-image.png`;
   const size = imgPath ? imageSize(imgPath) : img ? null : { w: 1200, h: 630 };
@@ -200,7 +210,7 @@ function articleHead(head, a) {
       org,
       { '@type': 'WebSite', '@id': `${ORIGIN}/#website`, url: `${ORIGIN}/`, name: SITE_NAME, inLanguage: 'ja', publisher: { '@id': `${ORIGIN}/#org` } },
       {
-        '@type': 'NewsArticle',
+        '@type': col.type,
         '@id': `${url}#article`,
         mainEntityOfPage: url,
         url,
@@ -214,12 +224,13 @@ function articleHead(head, a) {
         publisher: { '@id': `${ORIGIN}/#org` },
         isPartOf: { '@id': `${ORIGIN}/#website` },
         ...(a.project === 'pccp' ? { about: { '@type': 'Thing', name: 'PCCP（Paper Cup Circulation Partnership）', url: `${ORIGIN}/pccp/` } } : {}),
+        ...(a.company ? { about: { '@type': 'Organization', name: a.company, ...(a.url ? { url: a.url } : {}) } } : {}),
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'トップ', item: `${ORIGIN}/` },
-          { '@type': 'ListItem', position: 2, name: content.news_title, item: `${ORIGIN}/activities` },
+          { '@type': 'ListItem', position: 2, name: col.label, item: `${ORIGIN}/${col.dir}` },
           { '@type': 'ListItem', position: 3, name: a.title, item: url },
         ],
       },
@@ -257,14 +268,49 @@ function absolutizePaths(html) {
   });
 }
 
+// ---------------------------------------------------------------- 会員企業・理事（index.html の会員企業ブロックが正本）
+function stripTags(h) { return h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+function readMembers(html) {
+  const partners = [...html.matchAll(/<a class="logo-item" href="([^"]+)"[\s\S]*?<span class="logo-name">([^<]+)<\/span>/g)]
+    .map((m) => ({ name: m[2].trim(), url: m[1], tier: 'パートナー法人会員' }));
+  const regular = [...html.matchAll(/<(a|div) class="name-card"(?: href="([^"]+)")?[^>]*>([^<]+)<\/\1>/g)]
+    .map((m) => ({ name: m[3].trim(), url: m[2] || '', tier: 'メンバー法人会員' }));
+  return [...partners, ...regular];
+}
+function readBoard() {
+  return [1, 2, 3, 4, 5].filter((i) => content[`member${i}_name`]).map((i) => ({
+    name: content[`member${i}_name`], role: content[`member${i}_role`], desc: content[`member${i}_desc`] || '',
+  }));
+}
+
+// JSON-LD の Organization を、会員企業と理事つきの正本にそろえる
+function orgNode(base, members, board) {
+  const org = { ...base };
+  delete org.member; delete org.knowsAbout; delete org.areaServed;
+  org.areaServed = { '@type': 'AdministrativeArea', name: '広島県' };
+  org.knowsAbout = ['資源循環', 'サーキュラーエコノミー', '使い捨て食品容器のリサイクル', '紙コップの回収・再資源化', '産学官連携'];
+  org.member = [
+    ...board.map((b) => ({ '@type': 'OrganizationRole', roleName: b.role, member: { '@type': 'Person', name: b.name.replace(/\s+/g, ' '), description: b.desc } })),
+    ...members.map((m) => ({ '@type': 'OrganizationRole', roleName: m.tier, member: { '@type': 'Organization', name: m.name, ...(m.url ? { url: m.url } : {}) } })),
+  ];
+  return org;
+}
+function setLd(html, fn) {
+  const re = /(<script type="application\/ld\+json">\n?)([\s\S]*?)(\n?<\/script>)/;
+  const m = html.match(re);
+  if (!m) return html;
+  const ld = fn(JSON.parse(m[2]));
+  return html.replace(re, `$1${JSON.stringify(ld, null, 1)}$3`);
+}
+
 // ---------------------------------------------------------------- 実行
-const PAGES = ['index.html', 'activities.html', 'recruit.html', '404.html', 'pccp/index.html'];
+const PAGES = ['index.html', 'activities.html', 'interview.html', 'recruit.html', '404.html', 'pccp/index.html'];
 
 function syncVersion(html) {
   return html.replace(/(\.js\?v=)[0-9.]+/g, '$1' + version);
 }
 
-console.log(`build: v${version} / 記事 ${articles.length} 件`);
+console.log(`build: v${version} / 記事 ${articles.length} 件 / インタビュー ${interviews.length} 件`);
 
 // 1. 各ページに文言を埋め込む
 for (const page of PAGES) {
@@ -273,39 +319,69 @@ for (const page of PAGES) {
   write(page, applyMutations(src, muts));
 }
 
-// 2. 記事ページを生成
-const template = read('activities.html');
-const keep = new Set();
-for (const a of articles) {
-  const { muts, title } = await runPageScript(template, { articleId: a.id });
-  let html = applyMutations(template, muts);
-  html = absolutizePaths(html);
-  html = html.replace(/<body([^>]*)>/, `<body$1 data-article-id="${escAttr(a.id)}">`);
-  const [head, rest] = html.split('</head>');
-  html = articleHead(head, a) + '</head>' + rest;
-  if (title) html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escText(title)}</title>`);
-  html = html.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- このファイルは tools/build.mjs が news.md から自動生成しています。直接編集しないこと。 -->');
-  const file = `${ARTICLE_DIR}/${a.id}.html`;
-  keep.add(file);
-  write(file, html);
+// 1'. 構造化データを整える
+const members = readMembers(read('index.html'));
+const board = readBoard();
+const baseOrg = JSON.parse(read('index.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph']
+  .find((n) => n['@type'] === 'Organization');
+const ORG = orgNode(baseOrg, members, board);
+const itemList = (items, dir) => ({
+  '@type': 'ItemList',
+  itemListElement: items.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: `${ORIGIN}/${dir}/${a.id}`, name: a.title })),
+});
+for (const page of PAGES) {
+  if (page === '404.html') continue;
+  write(page, setLd(read(page), (ld) => {
+    ld['@graph'] = ld['@graph'].map((n) => {
+      if (n['@type'] === 'Organization') return ORG;
+      if (n['@type'] === 'CollectionPage' && page === 'activities.html') return { ...n, mainEntity: itemList(articles, 'activities') };
+      if (n['@type'] === 'CollectionPage' && page === 'interview.html') return { ...n, mainEntity: itemList(interviews, 'interview') };
+      return n;
+    });
+    return ld;
+  }));
 }
-// news.md から消えた記事のページを削除
-for (const f of fs.readdirSync(path.join(ROOT, ARTICLE_DIR))) {
-  const file = `${ARTICLE_DIR}/${f}`;
-  if (f.endsWith('.html') && !keep.has(file)) {
-    fs.unlinkSync(path.join(ROOT, file));
-    console.log('  削除: ' + file);
+
+// 2. 記事ページを生成（お知らせ・インタビュー）
+for (const col of COLLECTIONS) {
+  const template = read(col.template);
+  const keep = new Set();
+  for (const a of col.items) {
+    const { muts, title } = await runPageScript(template, { articleId: a.id });
+    let html = applyMutations(template, muts);
+    html = absolutizePaths(html);
+    html = html.replace(/<body([^>]*)>/, `<body$1 data-article-id="${escAttr(a.id)}">`);
+    const [head, rest] = html.split('</head>');
+    html = articleHead(head, a, col) + '</head>' + rest;
+    if (title) html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escText(title)}</title>`);
+    const srcName = col.dir === 'interview' ? 'interview.md' : 'news.md';
+    html = html.replace('<!DOCTYPE html>', `<!DOCTYPE html>\n<!-- このファイルは tools/build.mjs が ${srcName} から自動生成しています。直接編集しないこと。 -->`);
+    const file = `${col.dir}/${a.id}.html`;
+    keep.add(file);
+    write(file, html);
+  }
+  // 元の .md から消えた記事のページを削除
+  fs.mkdirSync(path.join(ROOT, col.dir), { recursive: true });
+  for (const f of fs.readdirSync(path.join(ROOT, col.dir))) {
+    const file = `${col.dir}/${f}`;
+    if (f.endsWith('.html') && !keep.has(file)) {
+      fs.unlinkSync(path.join(ROOT, file));
+      console.log('  削除: ' + file);
+    }
   }
 }
 
 // 3. sitemap.xml
 const latest = articles.map((a) => a.date).sort().pop() || '';
+const latestInterview = interviews.map((a) => a.date).sort().pop() || '';
 const urls = [
   { loc: `${ORIGIN}/`, priority: '1.0', lastmod: latest },
   { loc: `${ORIGIN}/activities`, priority: '0.8', lastmod: latest },
+  { loc: `${ORIGIN}/interview`, priority: '0.8', lastmod: latestInterview },
   { loc: `${ORIGIN}/pccp/`, priority: '0.8' },
   { loc: `${ORIGIN}/recruit`, priority: '0.7' },
-  ...articles.map((a) => ({ loc: `${ORIGIN}/${ARTICLE_DIR}/${a.id}`, priority: '0.6', lastmod: a.date })),
+  ...articles.map((a) => ({ loc: `${ORIGIN}/activities/${a.id}`, priority: '0.6', lastmod: a.date })),
+  ...interviews.map((a) => ({ loc: `${ORIGIN}/interview/${a.id}`, priority: '0.6', lastmod: a.date })),
 ];
 write('sitemap.xml',
   '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -319,8 +395,24 @@ const llms = read('llms.txt');
 const BEGIN = '<!-- articles:begin -->';
 const END = '<!-- articles:end -->';
 if (llms.includes(BEGIN) && llms.includes(END)) {
-  const list = articles.map((a) => `- [${a.title}](${ORIGIN}/${ARTICLE_DIR}/${a.id}) (${a.date}): ${summarize(a.body, 90)}`).join('\n');
-  write('llms.txt', llms.replace(new RegExp(BEGIN + '[\\s\\S]*?' + END), `${BEGIN}\n${list}\n${END}`));
+  const list = articles.map((a) => `- [${a.title}](${ORIGIN}/activities/${a.id}) (${a.date}): ${summarize(a.body, 90)}`).join('\n');
+  let out = llms.replace(new RegExp(BEGIN + '[\\s\\S]*?' + END), `${BEGIN}\n${list}\n${END}`);
+  const IB = '<!-- interviews:begin -->';
+  const IE = '<!-- interviews:end -->';
+  if (out.includes(IB) && out.includes(IE)) {
+    const ilist = interviews.map((a) => `- [${a.company}：${a.title}](${ORIGIN}/interview/${a.id}) (${a.date}): ${summarize(a.body, 90)}`).join('\n');
+    out = out.replace(new RegExp(IB + '[\\s\\S]*?' + IE), `${IB}\n${ilist}\n${IE}`);
+  }
+  const MB = '<!-- members:begin -->';
+  const ME = '<!-- members:end -->';
+  if (out.includes(MB) && out.includes(ME)) {
+    const mlist = [
+      ...board.map((b) => `- ${b.role}：${b.name}（${b.desc}）`),
+      ...['パートナー法人会員', 'メンバー法人会員'].map((t) => `- ${t}：` + members.filter((m) => m.tier === t).map((m) => m.name).join('、')),
+    ].join('\n');
+    out = out.replace(new RegExp(MB + '[\\s\\S]*?' + ME), `${MB}\n${mlist}\n${ME}`);
+  }
+  write('llms.txt', out);
 } else {
   console.warn('  注意: llms.txt に記事一覧のマーカーがありません');
 }

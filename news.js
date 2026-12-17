@@ -10,14 +10,16 @@
   }
 
   // news.md を1件ずつのオブジェクト配列に変換
-  // 形式: 「===」区切り → 先頭に key: value（id / date / title / until / project）→ 空行 → 本文markdown
+  // 形式: 「===」区切り → 先頭に key: value（id / date / title / until / project ほか）→ 空行 → 本文markdown
   function parseNews(text) {
     text = String(text).replace(/<!--[\s\S]*?-->/g, ''); // コメント除去
     var blocks = text.split(/^\s*===\s*$/m);
     var items = [];
     blocks.forEach(function (block) {
       var lines = block.split('\n');
-      var meta = { id: '', date: '', title: '', until: '', project: '' };
+      // company 以降はインタビュー（interview.md）用。お知らせでは使わない
+      var meta = { id: '', date: '', title: '', until: '', project: '',
+                   company: '', person: '', subtitle: '', label: '', photo: '', url: '', excerpt: '' };
       var i = 0;
       while (i < lines.length && lines[i].trim() === '') i++; // 先頭の空行を飛ばす
       for (; i < lines.length; i++) {
@@ -37,6 +39,13 @@
           title: meta.title,
           until: meta.until,
           project: meta.project.toLowerCase(),
+          company: meta.company,
+          person: meta.person,
+          subtitle: meta.subtitle,
+          label: meta.label,
+          photo: meta.photo,
+          url: meta.url,
+          excerpt: meta.excerpt,
           body: body
         });
       }

@@ -22,8 +22,7 @@ var content = {
   // プロジェクト名バッジ（news.md の project: に対応）
   project_labels: { pccp: "PCCP" },
 
-  // About（使命 ＋ メンバー紹介を1セクションに統合）
-  mission_tag: "About",
+  // 私たちの使命（トップページのヒーローの中に表示）
   mission_title: "私たちの使命",
   mission_text: "私たちは、使い捨て食品容器などの廃棄物を「ゴミ」ではなく「貴重な資源」と捉え直します。単なるリサイクルにとどまらず、持続可能なビジネスモデルとして成立させる仕組みを構築することが、私たちの使命です。",
 
@@ -57,14 +56,25 @@ var content = {
   proj1_note: "紙コップは本来リサイクルできる紙資源ですが、分別の難しさと回収コストが循環を止めています。商業施設・大学・地域企業・回収事業者が役割を分け合い、現場で無理なく続く運用を実証しながら組み立てています。",
   proj1_link: "くわしく見る",
 
-  // メンバー（About セクションの後半に表示）
-  member_title: "メンバー",
+  // 理事（ページ最下部の About に、団体概要と並べて表示）
+  member_title: "理事",
   member1_role: "代表理事",
   member1_name: "河村 伸枝",
   member1_desc: "株式会社シンギ CSR広報室マネージャー。資源循環の新たなスキーム構築を目指し、叡啓大学発の本法人を共同で設立。",
   member2_role: "理事",
   member2_name: "定金 基",
   member2_desc: "叡啓大学 産学官連携・研究推進センター 教授・株式会社コパイロツト プロジェクトイネーブラー。プロジェクトの推進と、地域・大学・企業の連携を軸に新たな価値創造を牽引。",
+
+  // インタビュー（各記事の中身は interview.md を編集してください）
+  interview_tag: "Interview",
+  interview_title: "一緒に、資源循環をつくるひとたち",
+  interview_lead: "企業・大学・地域で、私たちと一緒に資源循環に取り組む人たちを訪ね、その思いと挑戦をお届けします。",
+  interview_more: "すべてのインタビューを見る",
+  interview_read: "インタビューを読む",
+  interview_back: "一覧へ戻る",
+  interview_empty: "現在、公開中のインタビューはありません。",
+  interview_person: "お話を伺った方",
+  interview_site: "ウェブサイト",
 
   // 法人会員（Join Us）
   join_tag: "Join Us",
@@ -109,6 +119,10 @@ var content = {
   partner_members_title: "パートナー法人会員",
   regular_members_title: "メンバー法人会員",
 
+  // About（ページ最下部。団体概要と理事）
+  about_tag: "About",
+  about_title: "団体概要",
+
   // コンタクト・法人情報
   contact_tag: "Contact",
   contact_title: "お問い合わせ",
@@ -128,5 +142,5 @@ var content = {
   // ★このファイルを変えたら、リポジトリ直下で node tools/build.mjs を実行すること。
   //   各HTMLへの文言の埋め込みと、<script src="...?v=..."> の値（キャッシュ対策）を
   //   この version にそろえる作業を自動で行う。
-  version: "1.32.1",
+  version: "1.33.0",
 }
